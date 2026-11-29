@@ -6,6 +6,8 @@ An unofficial chronicle for CharaChorder. It records the important events and pr
 
 Live site: https://andy23512.github.io/chara-chronus/
 
+Available in English, Traditional Chinese ([繁體中文](https://andy23512.github.io/chara-chronus/zh-TW/)) and Japanese ([日本語](https://andy23512.github.io/chara-chronus/ja/)).
+
 ## Development
 
 This project uses [Yarn 4](https://yarnpkg.com/) (see `packageManager` in `package.json`).
@@ -32,8 +34,8 @@ change that, so prefer CSS-only solutions where possible.
 
 Timeline content lives in the `timelineData` array in
 [`src/data/timeline.ts`](src/data/timeline.ts) — separate from the rendering in
-`src/components/TimelinePages.tsx`, so adding an event only touches data. Each
-year is one full-screen page:
+`src/components/TimelinePages.tsx`, so adding an event only touches data (this file is the
+English original; see [Translations](#translations)). Each year is one full-screen page:
 
 ```ts
 {
@@ -62,6 +64,16 @@ Prefer a source that's fixed at the time of the event — a video, blog post, or
 Kickstarter campaign — over a product page. Product pages get edited in place
 as products change, so a link that was accurate when added can silently drift
 to describe a later revision instead of the one the entry is about.
+
+## Translations
+
+The site has one static page per language: English at the root, Traditional Chinese under
+`zh-TW/` and Japanese under `ja/`. The language links need no JavaScript. The timeline is
+translated in [`src/data/translations/`](src/data/translations) — one entry per year and per item,
+in the same order as `timeline.ts`. A link in a sentence is written as `{ link: 0 }` (the first
+link of the English sentence), because the word order differs between languages. Product and
+event names keep their original spelling. `yarn test` checks that the translations line up with
+the English data.
 
 ## Social preview image
 

@@ -1,0 +1,21 @@
+---
+// The site in the languages other than English (English is src/pages/index.astro).
+import { TimelinePages } from '@/components/TimelinePages';
+import HeaderPage from '../../components/HeaderPage';
+import Layout from '../../layouts/Layout.astro';
+import { DEFAULT_LANGUAGE, LANGUAGES } from '../../i18n/languages';
+import type { Language } from '../../i18n/languages';
+
+export function getStaticPaths() {
+	return LANGUAGES.filter(({ id }) => id !== DEFAULT_LANGUAGE).map(({ id }) => ({
+		params: { lang: id },
+	}));
+}
+
+const language = Astro.params.lang as Language;
+---
+
+<Layout language={language}>
+	<HeaderPage language={language}/>
+	<TimelinePages language={language}/>
+</Layout>

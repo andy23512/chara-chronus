@@ -1,10 +1,16 @@
-import { timelineData } from "@/data/timeline";
+import { timelineFor } from "@/data/content";
+import { DEFAULT_LANGUAGE } from "@/i18n/languages";
+import type { Language } from "@/i18n/languages";
 import Clock from "./Clock";
 
-export function TimelinePages() {
+interface TimelinePagesProps {
+  language?: Language;
+}
+
+export function TimelinePages({ language = DEFAULT_LANGUAGE }: TimelinePagesProps) {
   return (
     <>
-      {timelineData.map((entry) => {
+      {timelineFor(language).map((entry) => {
         const slug = entry.year === null ? "future" : String(entry.year);
         return (
           <section

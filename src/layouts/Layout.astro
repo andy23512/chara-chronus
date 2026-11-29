@@ -1,17 +1,28 @@
 ---
 import "../styles/global.css";
+import { LanguageNav } from "../components/LanguageNav";
+import { DEFAULT_LANGUAGE, LANGUAGES, languageSubpath } from "../i18n/languages";
+import type { Language } from "../i18n/languages";
+import { MESSAGES } from "../i18n/messages";
 
 interface Props {
 	/** The `/og` page is a render target for the social preview image, not content. */
 	readonly noindex?: boolean;
 	readonly showRibbon?: boolean;
+	readonly showLanguageNav?: boolean;
+	readonly language?: Language;
 }
 
-const { noindex = false, showRibbon = true } = Astro.props;
+const {
+	noindex = false,
+	showRibbon = true,
+	showLanguageNav = true,
+	language = DEFAULT_LANGUAGE,
+} = Astro.props;
 
-const title = "CharaChronus - An unofficial chronicle of CharaChorder";
-const description =
-	"An unofficial chronicle of CharaChorder: the milestones, products, and events of the company and its community, from its founding in 2019 onward.";
+const messages = MESSAGES[language];
+const title = messages.pageTitle;
+const description = messages.pageDescription;
 const repository = "https://github.com/andy23512/chara-chronus";
 
 // BASE_URL has no trailing slash when `base` is configured without one, so
@@ -21,10 +32,12 @@ const pathname = Astro.url.pathname.endsWith("/")
 	? Astro.url.pathname
 	: `${Astro.url.pathname}/`;
 const canonical = new URL(pathname, Astro.site);
+// The preview image is the same for every language.
 const ogImage = new URL(`${base}image/og.png`, Astro.site);
+const pageFor = (id: Language) => new URL(`${base}${languageSubpath(id)}`, Astro.site);
 ---
 <!doctype html>
-<html lang="en">
+<html lang={language}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -33,6 +46,8 @@ const ogImage = new URL(`${base}image/og.png`, Astro.site);
 		<link rel="icon" href={`${base}favicon.ico`} />
 		<link rel="canonical" href={canonical} />
 		{noindex && <meta name="robots" content="noindex, nofollow" />}
+		{!noindex && LANGUAGES.map(({ id }) => <link rel="alternate" hreflang={id} href={pageFor(id)} />)}
+		{!noindex && <link rel="alternate" hreflang="x-default" href={pageFor(DEFAULT_LANGUAGE)} />}
 
 		<title>{title}</title>
 		<meta name="description" content={description} />
@@ -42,10 +57,12 @@ const ogImage = new URL(`${base}image/og.png`, Astro.site);
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical} />
+		<meta property="og:locale" content={messages.ogLocale} />
+		{LANGUAGES.filter(({ id }) => id !== language).map(({ id }) => <meta property="og:locale:alternate" content={MESSAGES[id].ogLocale} />)}
 		<meta property="og:image" content={ogImage} />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content="CharaChronus - Every Character, Every Chord, Every Milestone" />
+		<meta property="og:image:alt" content={messages.ogImageAlt} />
 
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={title} />
@@ -53,8 +70,9 @@ const ogImage = new URL(`${base}image/og.png`, Astro.site);
 		<meta name="twitter:image" content={ogImage} />
 	</head>
 	<body class="dark" style={`--clock-background-image: url("${base}image/clock.png")`}>
+		{showLanguageNav && <LanguageNav language={language} base={base} />}
 		<slot />
-		{showRibbon && <a class="github-ribbon" href={repository} target="_blank" rel="noopener noreferrer" title="Fork me on GitHub"><span>Fork me on GitHub</span></a>}
+		{showRibbon && <a class="github-ribbon" href={repository} target="_blank" rel="noopener noreferrer" title={messages.ribbon}><span>{messages.ribbon}</span></a>}
 	</body>
 </html>
 

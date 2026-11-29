@@ -25,20 +25,27 @@ yarn check:links   # verify every source link in timeline.ts still resolves
 yarn og            # rebuild build, then regenerate public/image/og.png (needs local Chrome)
 ```
 
-There is no separate lint script and no test suite beyond `yarn check` /
-`yarn check:links`.
+There is no separate lint script. `yarn test` runs the Vitest suite (`test/`), and
+`yarn check` / `yarn check:links` cover types and source links.
 
 ## Architecture / layout
 
 - `src/data/timeline.ts` — the actual content: a `timelineData` array, one
   entry per year, each with `items` (time + description, where description is
   an array of strings and `{ type: "url", url, content }` link objects).
-  Adding an event should only touch this file.
+  This is the English original. Adding an event touches this file **and** the
+  two translation files (see i18n below).
 - `src/components/TimelinePages.tsx` — renders `timelineData` into one
   full-screen page per year.
 - `src/components/HeaderPage.tsx`, `src/components/Clock.tsx` — other page
   components.
-- `src/layouts/Layout.astro`, `src/pages/index.astro` — main site shell/page.
+- `src/layouts/Layout.astro`, `src/pages/index.astro` — main site shell/page
+  (English, at the root). `src/pages/[lang]/index.astro` builds the same page for
+  `zh-TW` and `ja`.
+- `src/i18n/` — `languages.ts` (codes, `languageSubpath`), `messages.ts` +
+  `messages/{en,zh-TW,ja}.ts` (site texts). `src/data/content.ts` +
+  `src/data/translations/{zh-TW,ja}.ts` — the timeline in each language.
+  `src/components/LanguageNav.tsx` — the language links.
 - `src/pages/og.astro` — a page that exists only to be screenshotted for the
   social preview image (reuses `HeaderPage`); excluded from the sitemap in
   `astro.config.mjs`.
@@ -67,3 +74,24 @@ There is no separate lint script and no test suite beyond `yarn check` /
   global Yarn 1.x that ignores the `packageManager` pin.
 - Regenerate `public/image/og.png` with `yarn og` after changing the hero /
   `HeaderPage`, so the social preview doesn't drift from the real site.
+
+## i18n
+
+- Languages: English (`/chara-chronus/`), Traditional Chinese (`/chara-chronus/zh-TW/`) and
+  Japanese (`/chara-chronus/ja/`). One static page per language (Astro `i18n` routing,
+  `prefixDefaultLocale: false`), so the "no client-side JavaScript" rule still holds: the
+  language switch is plain links (`LanguageNav`), and there is no automatic redirect by browser
+  language and nothing in localStorage.
+- `Layout.astro` sets `<html lang>`, title, description, canonical, `hreflang` alternates and
+  `og:locale` per language; `@astrojs/sitemap` has an `i18n` option that lists the alternates in
+  the sitemap. The preview image `public/image/og.png` is shared by all languages (English).
+- `timeline.ts` stays the English original and the only place with URLs (`check-links.mjs`
+  reads it). A translation lists, for each year and item in the **same order**, the sentence as
+  parts: strings and `{ link: n }` (the n-th link of the English sentence, with an optional
+  `content` to translate the link text). The word order differs between languages, which is why
+  links are referred to by number. `timelineFor(language)` in `src/data/content.ts` builds the
+  result. Months come from `MESSAGES[language].months`.
+- Product and event names (CharaChorder One, ChorderCon 2023, Kickstarter …) stay in their
+  original spelling, and the links still point to the original (English) sources.
+- Adding an event: add it to `timeline.ts`, then add its sentence to both translation files at the
+  same position. `test/i18n.test.tsx` fails if a count or a link does not line up.
