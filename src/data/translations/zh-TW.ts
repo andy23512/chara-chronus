@@ -35,7 +35,7 @@ const zhTW: TranslatedYear[] = [
         ],
       },
       { description: [{ link: 0 }, " 舉行。"] },
-      { description: [{ link: 0 }, " 在 ", { link: 1 }, " 上揭曉。"] },
+      { description: ["Master Forge 在 ", { link: 0 }, " 上揭曉。"] },
     ],
   },
   {

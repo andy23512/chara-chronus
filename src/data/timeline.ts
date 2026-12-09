@@ -131,12 +131,7 @@ export const timelineData: TimelineYearEntry[] = [
       {
         time: "Nov",
         description: [
-          {
-            type: "url",
-            url: "https://www.charachorder.com/collections/forge-collection/products/master-forge-1",
-            content: "Master Forge",
-          },
-          " was revealed in ",
+          "Master Forge was revealed in ",
           {
             type: "url",
             url: "https://youtu.be/fux9gU3M25E?si=yfcLuXMcfKwJzLoq&t=1025",

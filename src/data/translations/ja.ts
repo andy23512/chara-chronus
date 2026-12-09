@@ -35,7 +35,7 @@ const ja: TranslatedYear[] = [
         ],
       },
       { description: [{ link: 0 }, " が開催されました。"] },
-      { description: [{ link: 1 }, " で ", { link: 0 }, " が公開されました。"] },
+      { description: [{ link: 0 }, " で Master Forge が公開されました。"] },
     ],
   },
   {
